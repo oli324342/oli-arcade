@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oli Arcade</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,7 +123,7 @@ footer{max-width:1400px;margin:30px auto 20px;padding:0 16px;color:var(--dim);fo
   <form class="ytform" id="ytform">
     <input id="yturl" placeholder="Paste a YouTube link or video ID" aria-label="YouTube link">
     <button type="submit">Play</button>
-    <a id="ytsearch" href="https://www.youtube.com" target="_blank" rel="noopener">Search on YouTube</a>
+    <a id="ytsearch" href="https://www.youtube.com">Search on YouTube</a>
   </form>
   <div class="screen" id="screen">Paste a YouTube link above to watch it here.</div>
   <h2 style="margin:22px 0 0;font-size:20px">Saved videos</h2>
@@ -262,6 +263,7 @@ $('#t-games').addEventListener('click',()=>showTab('games'));
 $('#gear').addEventListener('click',()=>{$('#sid').value=sid;$('#settings').showModal();});
 $('#saveSettings').addEventListener('click',()=>{sid=$('#sid').value.trim()||'1';store.set('sid',sid);$('#settings').close();});
 
+document.querySelectorAll('a[href^="https://"]').forEach(a=>{a.removeAttribute('target');a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();location.assign(a.href);});});
 showTab('games');
 render();savedUI();
 }
