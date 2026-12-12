@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oli Arcade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111214;--panel:#1b1d21;--line:#2a2d33;--ink:#f3f1ea;--dim:#a3a39c;--hot:#ff4a1c;--sun:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--sun)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1400px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:800;font-size:24px;letter-spacing:-.5px;margin-right:6px}
+.logo b{color:var(--hot)}
+.tabs{display:flex;gap:4px}
+.tab{background:none;border:0;padding:10px 14px;border-radius:10px;font-weight:600;color:var(--dim);min-height:44px}
+.tab[aria-selected=true]{background:var(--panel);color:var(--ink)}
+#q{flex:1 1 220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;min-height:44px}
+.icon{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:44px;min-height:44px}
+main{max-width:1400px;margin:auto;padding:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{position:relative;border-radius:18px;overflow:hidden;min-height:240px;background:linear-gradient(135deg,var(--hot),#c3260a 60%,#6d1404);padding:24px;display:flex;flex-direction:column;justify-content:flex-end}
+.big h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 8px}
+.big p{margin:0 0 14px;max-width:46ch}
+.big svg{position:absolute;right:-20px;top:-10px;width:60%;opacity:.35}
+.cta{background:var(--ink);color:#111;border:0;border-radius:12px;padding:12px 18px;font-weight:800;min-height:44px;align-self:flex-start;text-decoration:none;display:inline-block}
+.side{display:grid;gap:12px}
+.card2{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card2 h2{margin:0 0 4px;font-size:20px}
+.card2 p{margin:0 0 10px;color:var(--dim);font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.chip{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;color:var(--dim)}
+.chip[aria-pressed=true]{background:var(--sun);color:#111;border-color:var(--sun)}
+.count{color:var(--dim);font-size:14px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.g{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:0;text-align:left;overflow:hidden;transition:transform .12s}
+.g:hover{transform:translateY(-3px);border-color:var(--hot)}
+.g img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#22252a}
+.g .ph{aspect-ratio:1;display:grid;place-items:center;font-size:48px;font-weight:800;color:var(--hot);background:#22252a}
+.g span{display:block;padding:8px 10px 2px;font-weight:600;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g small{display:block;padding:0 10px 10px;color:var(--dim);font-size:13px}
+.g .fav{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:#000a;color:var(--sun);display:grid;place-items:center;font-size:18px}
+.more{display:block;margin:22px auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 20px;min-height:44px;font-weight:600}
+.note{color:var(--dim);font-size:13px;text-align:center}
+#player{position:fixed;inset:0;z-index:20;background:#000;display:none;flex-direction:column}
+#player.on{display:flex}
+.pbar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pbar strong{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbar button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:40px}
+#frame{flex:1;width:100%;border:0;background:#000}
+#yv{display:none}
+.ytform{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ytform input{flex:1 1 260px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;min-height:44px}
+.ytform button,.ytform a{background:var(--hot);border:0;border-radius:12px;padding:10px 16px;font-weight:700;min-height:44px;color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.ytform a{background:var(--panel);border:1px solid var(--line)}
+.screen{aspect-ratio:16/9;width:100%;max-width:1100px;background:#000;border-radius:16px;overflow:hidden;display:grid;place-items:center;color:var(--dim);border:1px solid var(--line)}
+.screen iframe{width:100%;height:100%;border:0}
+.saved{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.v{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0}
+.v span{display:block;padding:8px 10px;font-size:14px}
+.v .thumb{aspect-ratio:16/9;background:#22252a center/cover}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;max-width:520px;width:92vw}
+dialog input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:16px}
+dialog button{background:var(--hot);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;margin-top:12px}
+footer{max-width:1400px;margin:30px auto 20px;padding:0 16px;color:var(--dim);font-size:13px}
+@media(prefers-reduced-motion:reduce){.g{transition:none}.g:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="logo">Oli<b>Arcade</b></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-games" aria-selected="true">Games</button>
+    <button class="tab" role="tab" id="t-yt" aria-selected="false">YouTube</button>
+  </div>
+  <input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
+  <button class="icon" id="gear" title="Settings" aria-label="Settings">⚙</button>
+</div></header>
+
+<main id="gv">
+  <section class="hero">
+    <div class="big">
+      <svg viewBox="0 0 200 120" aria-hidden="true"><path d="M10 100 C60 100 40 20 100 20 S150 100 190 60" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="1 24"/><path d="M10 100 C60 100 40 20 100 20 S150 100 190 60" fill="none" stroke="#fff" stroke-width="4"/></svg>
+      <h1 id="hcount">576 games, one launcher</h1>
+      <p>Pick a game, it opens full screen. Star the ones you like and they show up under Favorites.</p>
+      <button class="cta" id="random">Play something random</button>
+    </div>
+    <div class="side">
+      <div class="card2">
+        <h2>PolyTrack</h2>
+        <p>The low-poly racing game by Kodub. It opens on the developer's official site in a new tab.</p>
+        <a class="cta" href="https://www.kodub.com/apps/polytrack" target="_blank" rel="noopener">Play PolyTrack</a>
+      </div>
+      <div class="card2" id="recentBox">
+        <h2>Jump back in</h2>
+        <p id="recentText">Games you play will show up here.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="chips" id="chips"></div>
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more">Load more games from GamePix</button>
+  <p class="note" id="moreNote"></p>
+</main>
+
+<main id="yv">
+  <form class="ytform" id="ytform">
+    <input id="yturl" placeholder="Paste a YouTube link or video ID" aria-label="YouTube link">
+    <button type="submit">Play</button>
+    <a id="ytsearch" href="https://www.youtube.com" target="_blank" rel="noopener">Search on YouTube</a>
+  </form>
+  <div class="screen" id="screen">Paste a YouTube link above to watch it here.</div>
+  <h2 style="margin:22px 0 0;font-size:20px">Saved videos</h2>
+  <div class="saved" id="saved"></div>
+</main>
+
+<div id="player" role="dialog" aria-modal="true" aria-label="Game">
+  <div class="pbar">
+    <button id="pclose">← Back</button>
+    <strong id="ptitle"></strong>
+    <button id="pfav">☆ Favorite</button>
+    <button id="pfull">⛶ Full screen</button>
+  </div>
+  <iframe id="frame" allow="autoplay; fullscreen; gamepad; gyroscope; accelerometer" allowfullscreen></iframe>
+</div>
+
+<dialog id="settings">
+  <h2 style="margin-top:0">Settings</h2>
+  <label for="sid">GamePix partner ID (sid)</label>
+  <input id="sid">
+  <p style="color:var(--dim);font-size:14px">Games come from the GamePix publisher catalog. "1" is the example ID from their docs. Sign up as a GamePix partner to get your own ID and paste it here.</p>
+  <button id="saveSettings">Save</button>
+</dialog>
+
+<footer>Games are embedded from GamePix using their official publisher embed. Videos play through YouTube's official embed player. PolyTrack opens on kodub.com.</footer>
+
+<script src="games.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let sid=store.get('sid','1');
+let favs=new Set(store.get('favs',[]));
+let recent=store.get('recent',[]);
+let games=(window.GAMES||[]).map(r=>({ns:r[0],t:r[1],c:r[2],c2:r[3]||null}));
+const known=new Set(games.map(g=>g.ns));
+let cat='All',q='',shown=120,feedPage=7,broken=new Set();
+const CATS=['All','Favorites','Racing','Action','Shooting','Sports','Puzzle','Adventure','Arcade','Strategy & sim','Multiplayer','Dress-up','Animals'];
+const img=ns=>`https://img.gamepix.com/games/${encodeURIComponent(ns)}/icon/${encodeURIComponent(ns)}.png?w=200`;
+const embed=ns=>`https://play.gamepix.com/${encodeURIComponent(ns)}/embed?sid=${encodeURIComponent(sid)}`;
+
+function list(){
+  const s=q.trim().toLowerCase();
+  return games.filter(g=>!broken.has(g.ns)
+    &&(cat==='All'||(cat==='Favorites'?favs.has(g.ns):(g.c===cat||g.c2===cat)))
+    &&(!s||g.t.toLowerCase().includes(s)||g.c.toLowerCase().includes(s)));
+}
+function chips(){
+  $('#chips').innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}${c==='Favorites'?` (${favs.size})`:''}</button>`).join('');
+}
+function render(){
+  const L=list();
+  $('#hcount').textContent=`${games.length-broken.size} games, one launcher`;
+  $('#count').textContent=L.length?`${L.length} game${L.length>1?'s':''}`:(cat==='Favorites'?'No favorites yet. Tap the star on a game to add it.':'No games match that search.');
+  $('#grid').innerHTML=L.slice(0,shown).map(g=>`<button class="g" data-ns="${esc(g.ns)}"><img loading="lazy" alt="" src="${img(g.ns)}" data-ns="${esc(g.ns)}"><span>${esc(g.t)}</span><small>${esc(g.c)}</small><i class="fav" data-f="${esc(g.ns)}" role="button" aria-label="Favorite">${favs.has(g.ns)?'★':'☆'}</i></button>`).join('');
+  $('#grid').querySelectorAll('img').forEach(i=>i.addEventListener('error',()=>{i.replaceWith(Object.assign(document.createElement('div'),{className:'ph',textContent:(i.closest('.g').querySelector('span').textContent||'?')[0]}))},{once:true}));
+  $('#more').textContent=L.length>shown?`Show more (${L.length-shown} left)`:'Load more games from GamePix';
+  chips();recentUI();
+}
+function recentUI(){
+  const R=recent.map(ns=>games.find(g=>g.ns===ns)).filter(Boolean).slice(0,4);
+  $('#recentText').innerHTML=R.length?R.map(g=>`<a href="#" data-ns="${esc(g.ns)}">${esc(g.t)}</a>`).join(' · '):'Games you play will show up here.';
+}
+function toggleFav(ns){favs.has(ns)?favs.delete(ns):favs.add(ns);store.set('favs',[...favs]);}
+let cur=null;
+function play(ns){
+  const g=games.find(x=>x.ns===ns);if(!g)return;cur=g;
+  $('#ptitle').textContent=g.t;$('#pfav').textContent=favs.has(ns)?'★ Favorite':'☆ Favorite';
+  $('#frame').src=embed(ns);$('#player').classList.add('on');document.body.style.overflow='hidden';
+  recent=[ns,...recent.filter(x=>x!==ns)].slice(0,12);store.set('recent',recent);
+}
+function closePlayer(){$('#frame').src='about:blank';$('#player').classList.remove('on');document.body.style.overflow='';cur=null;render();}
+
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cat=b.dataset.c;shown=120;render();});
+$('#q').addEventListener('input',e=>{q=e.target.value;shown=120;if($('#yv').style.display==='block')showTab('games');render();});
+$('#grid').addEventListener('click',e=>{
+  const f=e.target.closest('[data-f]');if(f){e.stopPropagation();toggleFav(f.dataset.f);f.textContent=favs.has(f.dataset.f)?'★':'☆';chips();if(cat==='Favorites')render();return;}
+  const b=e.target.closest('.g');if(b)play(b.dataset.ns);
+});
+$('#recentText').addEventListener('click',e=>{const a=e.target.closest('a[data-ns]');if(a){e.preventDefault();play(a.dataset.ns);}});
+$('#random').addEventListener('click',()=>{const L=list();if(L.length)play(L[Math.floor(Math.random()*L.length)].ns);});
+$('#pclose').addEventListener('click',closePlayer);
+$('#pfav').addEventListener('click',()=>{if(!cur)return;toggleFav(cur.ns);$('#pfav').textContent=favs.has(cur.ns)?'★ Favorite':'☆ Favorite';});
+$('#pfull').addEventListener('click',()=>{const el=$('#player');(el.requestFullscreen?el.requestFullscreen():Promise.reject()).catch(()=>{});});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#player').classList.contains('on')&&!document.fullscreenElement)closePlayer();});
+
+$('#more').addEventListener('click',async()=>{
+  const L=list();
+  if(L.length>shown){shown+=120;render();return;}
+  const note=$('#moreNote');note.textContent='Loading more from GamePix…';
+  try{
+    const r=await fetch(`https://feeds.gamepix.com/v2/json?sid=${encodeURIComponent(sid)}&pagination=96&order=quality&page=${feedPage}`);
+    const j=await r.json();let n=0;
+    for(const it of j.items||[]){const ns=it.namespace;if(!ns||known.has(ns))continue;known.add(ns);games.push({ns,t:String(it.title||ns),c:'Arcade',c2:null,raw:String(it.category||'')});n++;}
+    games.forEach(g=>{if(g.raw)g.c=g.raw;});
+    feedPage++;note.textContent=`Added ${n} more games.`;shown+=120;render();
+  }catch(err){note.textContent='Could not reach the GamePix catalog from this browser. The built-in games still work.';}
+});
+
+// YouTube
+function ytId(s){
+  s=s.trim();if(/^[\w-]{11}$/.test(s))return{v:s};
+  try{const u=new URL(s);const h=u.hostname.replace(/^www\.|^m\./,'');
+    if(h==='youtu.be')return{v:u.pathname.slice(1,12)};
+    if(h.endsWith('youtube.com')){
+      if(u.searchParams.get('v'))return{v:u.searchParams.get('v'),list:u.searchParams.get('list')};
+      if(u.searchParams.get('list'))return{list:u.searchParams.get('list')};
+      const m=u.pathname.match(/\/(?:embed|shorts|live)\/([\w-]{11})/);if(m)return{v:m[1]};
+    }}catch{}
+  return null;
+}
+let vids=store.get('vids',[]);
+function ytPlay(o){
+  const src=o.v?`https://www.youtube.com/embed/${o.v}?autoplay=1${o.list?`&list=${encodeURIComponent(o.list)}`:''}`:`https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(o.list)}`;
+  $('#screen').innerHTML=`<iframe src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen title="YouTube video"></iframe>`;
+}
+function savedUI(){
+  $('#saved').innerHTML=vids.length?vids.map((o,i)=>`<button class="v" data-i="${i}"><div class="thumb" style="background-image:url(https://i.ytimg.com/vi/${esc(o.v||'')}/mqdefault.jpg)"></div><span>${o.v?'Video '+esc(o.v):'Playlist'}</span></button>`).join(''):'<p class="count">Videos you play are saved here.</p>';
+}
+$('#ytform').addEventListener('submit',e=>{
+  e.preventDefault();const val=$('#yturl').value;const o=ytId(val);
+  if(!o){$('#ytsearch').href='https://www.youtube.com/results?search_query='+encodeURIComponent(val);$('#screen').textContent='That is not a YouTube link. Use "Search on YouTube" to find a video, then paste its link here.';return;}
+  ytPlay(o);vids=[o,...vids.filter(x=>x.v!==o.v||x.list!==o.list)].slice(0,24);store.set('vids',vids);savedUI();
+});
+$('#yturl').addEventListener('input',e=>{$('#ytsearch').href=e.target.value&&!ytId(e.target.value)?'https://www.youtube.com/results?search_query='+encodeURIComponent(e.target.value):'https://www.youtube.com';});
+$('#saved').addEventListener('click',e=>{const b=e.target.closest('.v');if(b)ytPlay(vids[+b.dataset.i]);});
+
+function showTab(t){
+  $('#gv').style.display=t==='games'?'block':'none';$('#yv').style.display=t==='yt'?'block':'none';
+  $('#t-games').setAttribute('aria-selected',t==='games');$('#t-yt').setAttribute('aria-selected',t==='yt');
+  $('#q').style.visibility=t==='games'?'visible':'hidden';
+  history.replaceState(null,'',t==='yt'?'#youtube':'#games');
+}
+$('#t-games').addEventListener('click',()=>showTab('games'));
+$('#t-yt').addEventListener('click',()=>showTab('yt'));
+
+$('#gear').addEventListener('click',()=>{$('#sid').value=sid;$('#settings').showModal();});
+$('#saveSettings').addEventListener('click',()=>{sid=$('#sid').value.trim()||'1';store.set('sid',sid);$('#settings').close();});
+
+showTab(location.hash==='#youtube'?'yt':'games');
+render();savedUI();
+}
+</script>
+</body>
+</html>
