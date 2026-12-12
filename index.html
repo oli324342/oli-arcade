@@ -20,6 +20,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px so
 .logo b{color:var(--hot)}
 .tabs{display:flex;gap:4px}
 .tab{background:none;border:0;padding:10px 14px;border-radius:10px;font-weight:600;color:var(--dim);min-height:44px}
+.tab.yt{color:#fff;background:#e62117;text-decoration:none;display:inline-flex;align-items:center}
 .tab[aria-selected=true]{background:var(--panel);color:var(--ink)}
 #q{flex:1 1 220px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px;min-height:44px}
 .icon{background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:44px;min-height:44px}
@@ -78,7 +79,7 @@ footer{max-width:1400px;margin:30px auto 20px;padding:0 16px;color:var(--dim);fo
   <div class="logo">Oli<b>Arcade</b></div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="t-games" aria-selected="true">Games</button>
-    <button class="tab" role="tab" id="t-yt" aria-selected="false">YouTube</button>
+    <a class="tab yt" id="t-yt" href="https://www.youtube.com" target="_blank" rel="noopener">YouTube ↗</a>
   </div>
   <input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off">
   <button class="icon" id="gear" title="Settings" aria-label="Settings">⚙</button>
@@ -141,7 +142,7 @@ footer{max-width:1400px;margin:30px auto 20px;padding:0 16px;color:var(--dim);fo
   <button id="saveSettings">Save</button>
 </dialog>
 
-<footer>Games are embedded from GamePix using their official publisher embed. Videos play through YouTube's official embed player. PolyTrack opens on kodub.com.</footer>
+<footer>Games are embedded from GamePix using their official publisher embed. The YouTube button opens youtube.com in a new tab. PolyTrack opens on kodub.com.</footer>
 
 <script src="games.js"></script>
 <script>
@@ -247,17 +248,16 @@ $('#saved').addEventListener('click',e=>{const b=e.target.closest('.v');if(b)ytP
 
 function showTab(t){
   $('#gv').style.display=t==='games'?'block':'none';$('#yv').style.display=t==='yt'?'block':'none';
-  $('#t-games').setAttribute('aria-selected',t==='games');$('#t-yt').setAttribute('aria-selected',t==='yt');
+  $('#t-games').setAttribute('aria-selected',t==='games');
   $('#q').style.visibility=t==='games'?'visible':'hidden';
   history.replaceState(null,'',t==='yt'?'#youtube':'#games');
 }
 $('#t-games').addEventListener('click',()=>showTab('games'));
-$('#t-yt').addEventListener('click',()=>showTab('yt'));
 
 $('#gear').addEventListener('click',()=>{$('#sid').value=sid;$('#settings').showModal();});
 $('#saveSettings').addEventListener('click',()=>{sid=$('#sid').value.trim()||'1';store.set('sid',sid);$('#settings').close();});
 
-showTab(location.hash==='#youtube'?'yt':'games');
+showTab('games');
 render();savedUI();
 }
 </script>
